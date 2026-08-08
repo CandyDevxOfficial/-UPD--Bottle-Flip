@@ -1,0 +1,39 @@
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local HttpService = game:GetService("HttpService")
+
+local MoneyPumpEnabled = false
+
+-- โหลด UI Library (TurtleUiLib)
+local LibraryURL = "https://raw.githubusercontent.com/miroeramaa/TurtleLib/main/TurtleUiLib.lua"
+local success, library = pcall(function() 
+    return loadstring(game:HttpGet(LibraryURL))() 
+end)
+
+if not success then
+    warn("Failed to load TurtleUiLib.")
+    return
+end
+
+local gameName = game:GetService("MarketplaceService"):GetProductInfo(game.PlaceId).Name or "Game"
+local window = library:Window(gameName)
+
+-- เพิ่มปุ่ม Money Pump Button
+window:Toggle("Money Pump Button", false, function(bool)
+    MoneyPumpEnabled = bool
+    if MoneyPumpEnabled then
+        task.spawn(function()
+            while MoneyPumpEnabled do
+                pcall(function()
+                    local args = {
+                        "ClaimReward"
+                    }
+                    ReplicatedStorage:WaitForChild("Modules"):WaitForChild("EventManagerClient"):WaitForChild("ServerEvent"):FireServer(unpack(args))
+                end)
+                task.wait(0.1) -- ระยะเวลาหน่วงในการกดรับเงิน (ปรับให้เร็ว/ช้าได้ตามต้องการ)
+            end
+        end)
+    end
+end)
+
+window:Label("by CandyDevxofficial", Color3.fromRGB(150, 150, 150))
