@@ -1,8 +1,19 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local HttpService = game:GetService("HttpService")
+local SoundService = game:GetService("SoundService")
 
 local MoneyPumpEnabled = false
+
+-- ฟังก์ชันเล่นเสียงกดปุ่มเปิด/ปิด
+local function PlayToggleSound()
+    task.spawn(function()
+        local sound = Instance.new("Sound", SoundService)
+        sound.SoundId = "rbxassetid://139075138086569"
+        sound.Volume = 0.5
+        sound:Play()
+        game:GetService("Debris"):AddItem(sound, 2)
+    end)
+end
 
 -- โหลด UI Library (TurtleUiLib)
 local LibraryURL = "https://raw.githubusercontent.com/miroeramaa/TurtleLib/main/TurtleUiLib.lua"
@@ -18,9 +29,11 @@ end
 local gameName = game:GetService("MarketplaceService"):GetProductInfo(game.PlaceId).Name or "Game"
 local window = library:Window(gameName)
 
--- เพิ่มปุ่ม Money Pump Button
+-- ปุ่ม Money Pump Button พร้อมเสียงเปิด/ปิด
 window:Toggle("Money Pump Button", false, function(bool)
+    PlayToggleSound() -- เล่นเสียงตอนเปิดหรือปิดสวิตช์
     MoneyPumpEnabled = bool
+    
     if MoneyPumpEnabled then
         task.spawn(function()
             while MoneyPumpEnabled do
@@ -30,10 +43,10 @@ window:Toggle("Money Pump Button", false, function(bool)
                     }
                     ReplicatedStorage:WaitForChild("Modules"):WaitForChild("EventManagerClient"):WaitForChild("ServerEvent"):FireServer(unpack(args))
                 end)
-                task.wait(0.1) -- ระยะเวลาหน่วงในการกดรับเงิน (ปรับให้เร็ว/ช้าได้ตามต้องการ)
+                task.wait(0.1)
             end
         end)
     end
 end)
 
-window:Label("by CandyDevxofficial", Color3.fromRGB(150, 150, 150))
+window:Label("by Botakkkkk", Color3.fromRGB(150, 150, 150))
