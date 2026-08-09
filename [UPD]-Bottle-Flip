@@ -1,10 +1,11 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local SoundService = game:GetService("SoundService")
+local RunService = game:GetService("RunService")
+local CoreGui = game:GetService("CoreGui")
 
 local MoneyPumpEnabled = false
 
--- ฟังก์ชันเล่นเสียงกดปุ่มเปิด/ปิด
 local function PlayToggleSound()
     task.spawn(function()
         local sound = Instance.new("Sound", SoundService)
@@ -15,7 +16,6 @@ local function PlayToggleSound()
     end)
 end
 
--- โหลด UI Library (TurtleUiLib)
 local LibraryURL = "https://raw.githubusercontent.com/miroeramaa/TurtleLib/main/TurtleUiLib.lua"
 local success, library = pcall(function() 
     return loadstring(game:HttpGet(LibraryURL))() 
@@ -29,9 +29,36 @@ end
 local gameName = game:GetService("MarketplaceService"):GetProductInfo(game.PlaceId).Name or "Game"
 local window = library:Window(gameName)
 
--- ปุ่ม Money Pump Button พร้อมเสียงเปิด/ปิด
+-- เพิ่มระบบ Rainbow Border ที่ขอบ UI
+task.spawn(function()
+    local mainFrame
+    -- วนหา Main Frame ของ TurtleUiLib ใน CoreGui
+    for _, gui in pairs(CoreGui:GetChildren()) do
+        if gui:IsA("ScreenGui") and gui:FindFirstChild("Main") then
+            mainFrame = gui.Main
+            break
+        end
+    end
+
+    if mainFrame then
+        -- ถ้าไม่มี UIStroke ให้สร้างขึ้นมาใส่ที่ขอบ UI
+        local stroke = mainFrame:FindFirstChildOfClass("UIStroke")
+        if not stroke then
+            stroke = Instance.new("UIStroke")
+            stroke.Thickness = 2
+            stroke.Parent = mainFrame
+        end
+
+        -- วน Loop เปลี่ยนสีเรนโบว์
+        RunService.RenderStepped:Connect(function()
+            local hue = (tick() % 5) / 5
+            stroke.Color = Color3.fromHSV(hue, 1, 1)
+        end)
+    end
+end)
+
 window:Toggle("Money Pump Button", false, function(bool)
-    PlayToggleSound() -- เล่นเสียงตอนเปิดหรือปิดสวิตช์
+    PlayToggleSound()
     MoneyPumpEnabled = bool
     
     if MoneyPumpEnabled then
@@ -49,4 +76,4 @@ window:Toggle("Money Pump Button", false, function(bool)
     end
 end)
 
-window:Label("by Botakkkkk", Color3.fromRGB(150, 150, 150))
+window:Label("by CandyDevxofficial", Color3.fromRGB(150, 150, 150))
